@@ -1,23 +1,27 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using _6LetterWord.Data.Models;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace _6LetterWord.Business.Services;
 
 public interface IWordCombinationGeneratorService {
   IEnumerable<int> GetLengths();
-  IEnumerable<string> GenerateCombinations(IEnumerable<int> lengths);
+  IEnumerable<CombinationResult> GenerateCombinations(IEnumerable<int> lengths);
 }
 
 public class WordCombinationGeneratorService : IWordCombinationGeneratorService {
   private readonly ILogger<WordCombinationGeneratorService> _logger;
+  private readonly IWordValidatorService _wordValidatorService;
   private readonly IFileReaderService _fileReaderService;
   private readonly int _maxWordLength;
   private readonly Dictionary<int, HashSet<string>> _combinations;
 
   public WordCombinationGeneratorService(IConfiguration configuration,
     ILogger<WordCombinationGeneratorService> logger,
+    IWordValidatorService wordValidatorService,
     IFileReaderService fileReaderService) {
     _logger = logger;
+    _wordValidatorService = wordValidatorService;
     _fileReaderService = fileReaderService;
     _maxWordLength = configuration.GetValue<int>("MaxWordLength", 6);
     _combinations = new Dictionary<int, HashSet<string>>();
@@ -54,7 +58,7 @@ public class WordCombinationGeneratorService : IWordCombinationGeneratorService 
     return string.IsNullOrEmpty(word) || word.Length > _maxWordLength;
   }
 
-  public IEnumerable<string> GenerateCombinations(IEnumerable<int> order) {
+  public IEnumerable<CombinationResult> GenerateCombinations(IEnumerable<int> order) {
     var orderList = order.ToList();
 
     if (orderList.Count == 0) {
@@ -67,27 +71,41 @@ public class WordCombinationGeneratorService : IWordCombinationGeneratorService 
       return [];
     }
 
-    // Start recursive generation
-    var result = GenerateCombinationsRecursive(orderList, 0, "").ToList();
+    var result = GenerateCombinationsRecursive(orderList, 0, new CombinationResult {
+      CombinedWord = "",
+      WordParts = []
+    }).ToList();
 
     _logger.LogInformation("Generated {Count} combinations for order {Order}", result.Count, order);
     return result;
   }
 
-  private IEnumerable<string> GenerateCombinationsRecursive(List<int> order, int currentIndex, string currentCombination) {
+  private IEnumerable<CombinationResult> GenerateCombinationsRecursive(List<int> order, int currentIndex, CombinationResult currentCombination) {
     // Base case: if we've processed all lengths in the order
-    if (currentIndex == order.Count) {
-      return new List<string> { currentCombination };
+    if (currentIndex == order.Count && _wordValidatorService.IsValidWord(currentCombination.CombinedWord)) {
+      return [currentCombination];
     }
 
-    var result = new List<string>();
+    if (currentIndex == order.Count) {
+      return [];
+    }
+
+    // Early validation: if the current combination is not valid, skip further processing
+    if (currentIndex > 0 && !_wordValidatorService.PartialValidateWord(currentCombination.CombinedWord)) {
+      return [];
+    }
+
+    var result = new List<CombinationResult>();
     var currentLength = order[currentIndex];
     var wordsForCurrentLength = _combinations[currentLength];
 
     // For each word of the current length, recursively generate combinations with remaining lengths
     foreach (var word in wordsForCurrentLength) {
-      var newCombination = currentCombination + word;
-      var recursiveResults = GenerateCombinationsRecursive(order, currentIndex + 1, newCombination);
+      var newCombinationResult = new CombinationResult {
+        CombinedWord = currentCombination.CombinedWord + word,
+        WordParts = currentCombination.WordParts.Concat([word]).ToList()
+      };
+      var recursiveResults = GenerateCombinationsRecursive(order, currentIndex + 1, newCombinationResult);
       result.AddRange(recursiveResults);
     }
 

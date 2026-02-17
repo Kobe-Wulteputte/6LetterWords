@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "6LetterWord.Console", "6Let
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "6LetterWord.Business", "6LetterWord.Business\6LetterWord.Business.csproj", "{88EA978A-23C7-4AC7-8C05-3B352BE1407D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "6LetterWord.Data", "6LetterWord.Data\6LetterWord.Data.csproj", "{30D08F2D-2994-41D8-8380-A1A636D71BC9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{88EA978A-23C7-4AC7-8C05-3B352BE1407D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88EA978A-23C7-4AC7-8C05-3B352BE1407D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88EA978A-23C7-4AC7-8C05-3B352BE1407D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{30D08F2D-2994-41D8-8380-A1A636D71BC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{30D08F2D-2994-41D8-8380-A1A636D71BC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{30D08F2D-2994-41D8-8380-A1A636D71BC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{30D08F2D-2994-41D8-8380-A1A636D71BC9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

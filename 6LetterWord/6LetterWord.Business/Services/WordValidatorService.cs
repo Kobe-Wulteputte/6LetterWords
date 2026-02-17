@@ -5,6 +5,7 @@ namespace _6LetterWord.Business.Services;
 
 public interface IWordValidatorService {
   bool IsValidWord(string word);
+  bool PartialValidateWord(string word);
 }
 
 public class WordValidatorService : IWordValidatorService {
@@ -36,6 +37,7 @@ public class WordValidatorService : IWordValidatorService {
       if (ShouldSkipWord(word)) continue;
       _validWords.Add(CleanWord(word));
     }
+
     _logger.LogInformation("Loaded {ValidWordsCount} valid words", _validWords.Count);
   }
 
@@ -53,5 +55,9 @@ public class WordValidatorService : IWordValidatorService {
 
   public bool IsValidWord(string word) {
     return _validWords.Contains(word);
+  }
+
+  public bool PartialValidateWord(string word) {
+    return _validWords.Any(validWord => validWord.StartsWith(word, StringComparison.OrdinalIgnoreCase));
   }
 }
