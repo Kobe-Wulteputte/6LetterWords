@@ -10,6 +10,7 @@ public interface IWordValidatorService {
 
 public class WordValidatorService : IWordValidatorService {
   private readonly HashSet<string> _validWords;
+  private readonly HashSet<string> _prefixes;
   private readonly IFileReaderService _fileReaderService;
   private readonly ILogger<WordValidatorService> _logger;
   private readonly int _maxWordLength;
@@ -27,7 +28,7 @@ public class WordValidatorService : IWordValidatorService {
     _logger = logger;
     _maxWordLength = configuration.GetValue<int>("MaxWordLength", 6);
     _validWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
+    _prefixes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     LoadValidWords();
   }
 
@@ -35,7 +36,11 @@ public class WordValidatorService : IWordValidatorService {
     var fileContent = _fileReaderService.ReadInputFile();
     foreach (var word in fileContent) {
       if (ShouldSkipWord(word)) continue;
-      _validWords.Add(CleanWord(word));
+      var cleanWord = CleanWord(word);
+      _validWords.Add(cleanWord);
+      for (int i = 1; i < cleanWord.Length; i++) {
+        _prefixes.Add(cleanWord[..i]);
+      }
     }
 
     _logger.LogInformation("Loaded {ValidWordsCount} valid words", _validWords.Count);
@@ -58,6 +63,7 @@ public class WordValidatorService : IWordValidatorService {
   }
 
   public bool PartialValidateWord(string word) {
-    return _validWords.Any(validWord => validWord.StartsWith(word, StringComparison.OrdinalIgnoreCase));
+    // return _validWords.Any(validWord => validWord.StartsWith(word));
+    return _prefixes.Contains(word);
   }
 }

@@ -55,7 +55,7 @@ public class WordCombinationGeneratorService : IWordCombinationGeneratorService 
   }
 
   private bool ShouldSkipWord(string word) {
-    return string.IsNullOrEmpty(word) || word.Length > _maxWordLength;
+    return string.IsNullOrEmpty(word) || word.Length >= _maxWordLength;
   }
 
   public IEnumerable<CombinationResult> GenerateCombinations(IEnumerable<int> order) {
